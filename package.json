@@ -6,12 +6,15 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "tsx --test tests/*.test.ts"
   },
   "dependencies": {
     "p5": "^2.4.0"
   },
   "devDependencies": {
+    "@types/node": "^26.6.11",
+    "tsx": "^4.23.15",
     "typescript": "^7.0.2",
     "vite": "^8.4.1"
   }
