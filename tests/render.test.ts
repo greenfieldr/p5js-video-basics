@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
 import { openReel, type Reel } from '../render/session';
-import { FRAMES } from '../src/reel';
+import { FRAMES, scenes } from '../src/reel';
 import { FPS, HEIGHT, WIDTH } from '../src/stage';
+import { spans } from '../src/timeline';
 
 let reel: Reel;
 
@@ -39,11 +40,14 @@ test('a frame with random() and noise() does not depend on the frames before it'
   assert.ok(first.equals(await reel.renderFrame(400)));
 });
 
-test('a frame with random() and noise() is the same on every run', async () => {
-  const fresh = await openReel();
-  try {
-    assert.ok((await reel.renderFrame(400)).equals(await fresh.renderFrame(400)));
-  } finally {
-    await fresh.close();
+test('every scene draws the same picture as the first frame of a fresh page', async () => {
+  const middles = spans(scenes.map((s) => s.seconds), FPS).map((s) => s.start + Math.floor(s.frames / 2));
+  for (const n of middles) {
+    const fresh = await openReel();
+    try {
+      assert.ok((await fresh.renderFrame(n)).equals(await reel.renderFrame(n)), `frame ${n}`);
+    } finally {
+      await fresh.close();
+    }
   }
 });
