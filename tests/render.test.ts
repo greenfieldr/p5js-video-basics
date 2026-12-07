@@ -31,3 +31,19 @@ test('frame 42 always looks like frame 42', async () => {
   assert.ok(first.equals(again));
   assert.ok(!first.equals(next));
 });
+
+// frame 400 is in the scene that draws with random() and noise()
+test('a frame with random() and noise() does not depend on the frames before it', async () => {
+  const first = await reel.renderFrame(400);
+  await reel.renderFrame(42);
+  assert.ok(first.equals(await reel.renderFrame(400)));
+});
+
+test('a frame with random() and noise() is the same on every run', async () => {
+  const fresh = await openReel();
+  try {
+    assert.ok((await reel.renderFrame(400)).equals(await fresh.renderFrame(400)));
+  } finally {
+    await fresh.close();
+  }
+});
