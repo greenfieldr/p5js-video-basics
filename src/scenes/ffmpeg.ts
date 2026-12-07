@@ -5,12 +5,16 @@ import { FPS, colors, fonts, stage } from '../stage';
 import { clamp01 } from '../timeline';
 
 const PNGS = 4 * FPS;
-const COMMAND = [
+export const COMMAND = [
   `ffmpeg -framerate ${FPS} \\`,
   '  -i frame-%04d.png \\',
+  '  -vf scale=out_color_matrix=bt709 \\',
   '  -c:v libx264 -crf 18 \\',
-  '  -pix_fmt yuv420p sketch.mp4',
+  '  -pix_fmt yuv420p \\',
+  '  -movflags +faststart sketch.mp4',
 ];
+
+const KEYS_PER_FRAME = 2;
 
 const MIDDLE = 800;
 const CARD = { w: 60, h: 106, pitch: 76 };
@@ -23,6 +27,10 @@ export function typed(lines: string[], count: number): string[] {
     count -= line.length;
     return shown;
   });
+}
+
+export function commandAt(frame: number): string[] {
+  return typed(COMMAND, KEYS_PER_FRAME * frame);
 }
 
 function card(p: p5, x: number, n: number): void {
@@ -81,9 +89,8 @@ export const ffmpeg: Scene = {
     p.textAlign(p.RIGHT, p.BASELINE);
     p.text('sketch.mp4', stage.x + stage.w, 990);
 
-    const lines = typed(COMMAND, frame);
-    lines.forEach((line, i) => tokens(p, stage.x, 1110 + i * 60, 40, [[line, colors.text]]));
+    commandAt(frame).forEach((line, i) => tokens(p, stage.x, 1080 + i * 54, 38, [[line, colors.text]]));
 
-    code(p, 0, [`// ${PNGS} pictures in, one video out`]);
+    code(p, 1, [`// ${PNGS} pictures in, one video out`]);
   },
 };
