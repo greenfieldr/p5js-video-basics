@@ -6,10 +6,9 @@ import { colors } from '../stage';
 const RADIUS = 290;
 const AXIS = { x: -RADIUS - 100, y: RADIUS + 54 };
 
-// with an even b the curve folds onto itself at multiples of PI / b, halfway between it is widest
+// for even b the curve folds at multiples of PI / b, widest halfway between
 export const widest = (b: number): number => Math.PI / 2 / b;
 
-// one wave per axis
 export function trace(a: number, b: number, phase: number, t: number): [number, number] {
   return [Math.sin(a * t + phase) * RADIUS, Math.cos(b * t) * RADIUS];
 }
@@ -30,14 +29,12 @@ export const lissajous: Scene = {
 
     const half = frames / 2;
     const [a, b] = frame < half ? [3, 2] : [5, 4];
-    // stops turning before the knot folds
     const phase = widest(b) + (frame % half) / 60 / b;
 
     p.push();
     p.translate(590, 940);
     knot(p, a, b, phase);
 
-    // the dot's shadow on each axis is a plain wave
     const [x, y] = trace(a, b, phase, frame * 0.05);
     p.stroke(...colors.line);
     p.strokeWeight(2);

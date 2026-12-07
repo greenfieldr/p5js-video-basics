@@ -5,7 +5,6 @@ import type { Span } from './timeline';
 
 const pad = (n: number): string => String(n).padStart(4, '0');
 
-// one tick per second, a long one where a scene starts
 export function ruler(p: p5, frame: number, scenes: Span[]): void {
   const frames = scenes.reduce((sum, s) => sum + s.frames, 0);
   const x = (f: number): number => safe.x + (safe.w * f) / frames;

@@ -15,7 +15,6 @@ export const title: Scene = {
     p.textAlign(p.LEFT, p.BASELINE);
     p.text('From', safe.x, 700);
 
-    // every letter of sin() rides the wave below, one step behind its neighbour
     let x = safe.x + p.fontWidth('From ');
     [...'sin()'].forEach((letter, i) => {
       p.text(letter, x, 700 + Math.sin(frame * WAVE - i * 0.7) * 26);

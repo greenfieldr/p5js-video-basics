@@ -13,7 +13,6 @@ export function headline(p: p5, text: string): void {
   p.text(text, safe.x, 336);
 }
 
-// plain strings are muted, a [text, color] pair brings its own colour
 export function tokens(p: p5, x: number, y: number, size: number, parts: Token[]): void {
   p.noStroke();
   p.textFont(fonts.code);

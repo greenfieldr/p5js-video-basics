@@ -15,13 +15,11 @@ const GAP = 16;
 const CELL = (stage.w - GAP * (CELLS - 1)) / CELLS;
 const STRIP = 1100;
 
-// plays forward, then gets dragged back to frame 42 like a scrubber
 export function shownFrame(local: number): number {
   if (local <= PEAK) return local;
   return Math.round(PEAK + (TARGET - PEAK) * ease.inOutCubic(progress(local, PEAK, BACK)));
 }
 
-// the whole picture of one frame: where the dot sits on its circle
 function dot(p: p5, x: number, y: number, radius: number, size: number, n: number): void {
   const angle = (p.TWO_PI * n) / LOOP;
   p.noStroke();
