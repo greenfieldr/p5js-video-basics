@@ -13,6 +13,8 @@ export function encode(out: string, fps: number): Encoder {
     process.env.FFMPEG_PATH ?? 'ffmpeg',
     [
       '-y', '-f', 'image2pipe', '-framerate', String(fps), '-c:v', 'png', '-i', '-',
+      // players read HD video as BT.709, so convert with that matrix and say so
+      '-vf', 'scale=out_color_matrix=bt709:out_range=tv,format=yuv420p,setparams=color_primaries=bt709:color_trc=bt709',
       '-c:v', 'libx264', '-crf', '18', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', out,
     ],
     { stdio: ['pipe', 'ignore', 'pipe'] },

@@ -6,7 +6,9 @@ import { join } from 'node:path';
 import { after, test } from 'node:test';
 import { encode } from '../render/encode';
 
-// 16×16, one colour
+const CYAN = [0, 190, 233];
+
+// 16×16, all cyan
 const PNG = Buffer.from(
   'iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAAACXBIWXMAAAABAAAAAQBPJcTWAAAAGUlEQVR4nGNk2P+SgRTAQpLqUQ2jGoaUBgBwkgHmaLpYWwAAAABJRU5ErkJggg==',
   'base64',
@@ -28,6 +30,28 @@ test('frames written to the encoder become a video', async () => {
   assert.deepEqual(JSON.parse(probe.toString()).streams, [
     { codec_name: 'h264', pix_fmt: 'yuv420p', r_frame_rate: '30/1', nb_read_frames: '3' },
   ]);
+});
+
+test('the video keeps the colour of its frames', async () => {
+  const out = join(dir, 'colour.mp4');
+  const encoder = encode(out, 30);
+  await encoder.write(PNG);
+  await encoder.finish();
+
+  const tags = execFileSync('ffprobe', [
+    '-v', 'error', '-select_streams', 'v:0',
+    '-show_entries', 'stream=color_space,color_primaries,color_transfer', '-of', 'json', out,
+  ]);
+  assert.deepEqual(JSON.parse(tags.toString()).streams, [
+    { color_space: 'bt709', color_transfer: 'bt709', color_primaries: 'bt709' },
+  ]);
+
+  // read back the way players read HD video
+  const pixel = execFileSync('ffmpeg', [
+    '-v', 'error', '-i', out, '-frames:v', '1',
+    '-vf', 'scale=in_color_matrix=bt709,format=rgb24', '-f', 'rawvideo', '-',
+  ]).subarray(0, 3);
+  CYAN.forEach((want, i) => assert.ok(Math.abs(pixel[i] - want) <= 3, `got ${[...pixel]}, want ${CYAN}`));
 });
 
 test('a missing ffmpeg is named in the error', async () => {
