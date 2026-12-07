@@ -34,6 +34,10 @@ The post shows two ways from a sketch to a video file. Both are in here:
 - For the pipeline: [Node.js](https://nodejs.org) 22.12 or newer (or 20.19
   and up on the 20 line)
 
+[Docker](https://docs.docker.com/get-started/get-docker/) can stand in for
+ffmpeg and Node.js, if you would rather not install them: see
+[With Docker](#with-docker).
+
 ## How to use
 
 ### The simple way
@@ -108,6 +112,48 @@ Run the tests and the type check:
 npm test
 npm run typecheck
 ```
+
+### With Docker
+
+This way is optional. The container brings ffmpeg and Node.js along, so
+neither has to be on your machine. All it takes is Docker with Compose, which
+Docker Desktop includes.
+
+Put `docker compose run --rm reel` in front of a command from above and it
+runs in the container. Without a command the container renders the reel:
+
+```bash
+docker compose run --rm reel
+```
+
+The first run builds the image, about 1.3 GB: Node.js, ffmpeg, the packages
+of `npm install` and the Chromium that Playwright drives. The project folder
+is mounted into the container, so `out/reel.mp4` ends up where it does
+without Docker and a change to a scene needs no new image. A change to
+`package.json` does: `docker compose build`.
+
+```bash
+docker compose run --rm reel npm run render -- --frames 210:360 --out out/lissajous.mp4
+docker compose run --rm reel npm test
+```
+
+The preview needs its port passed through to your machine and Vite told to
+answer on it:
+
+```bash
+docker compose run --rm -p 127.0.0.1:5173:5173 reel npm run dev -- --host
+```
+
+For the simple way only the ffmpeg step moves into the container. Run it in
+this folder and mount the folder with the PNGs, here the downloads folder.
+`sketch.mp4` appears next to them:
+
+```bash
+docker compose run --rm -v "$HOME/Downloads:/frames" -w /frames reel ffmpeg -framerate 30 -i frame-%04d.png -vf scale=out_color_matrix=bt709 -c:v libx264 -crf 18 -pix_fmt yuv420p -movflags +faststart sketch.mp4
+```
+
+With Docker Engine on Linux the container writes its files as root. Add
+`--user "$(id -u):$(id -g)"` after `--rm` and they belong to you.
 
 ## How it works
 
@@ -206,6 +252,8 @@ render/range.ts     reads --frames
 simple/             the simple way: index.html and sketch.js
 tests/              npm test
 public/fonts/       the two fonts and their licences
+Dockerfile          the image of the Docker way: Node.js, Chromium, ffmpeg
+compose.yaml        runs it with the project folder mounted
 ```
 
 ## What the pipeline in the post does on top
