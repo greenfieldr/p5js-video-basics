@@ -1,0 +1,7 @@
+services:
+  reel:
+    build: .
+    volumes:
+      - .:/app
+      # keeps the packages of the image apart from the ones on the host
+      - /app/node_modules
