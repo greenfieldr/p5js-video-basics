@@ -15,6 +15,13 @@ async function loadFonts(): Promise<void> {
   );
 }
 
+declare global {
+  interface Window {
+    // what the renderer talks to; renderFrame returns a PNG as base64
+    __clip: { frames: number; fps: number; renderFrame(n: number): string };
+  }
+}
+
 const play = document.querySelector<HTMLButtonElement>('#play')!;
 const scrub = document.querySelector<HTMLInputElement>('#scrub')!;
 
@@ -41,10 +48,20 @@ addEventListener('keydown', (e) => {
 
 new p5((p: p5) => {
   p.setup = async () => {
-    p.createCanvas(WIDTH, HEIGHT);
+    const canvas: HTMLCanvasElement = p.createCanvas(WIDTH, HEIGHT).elt;
     p.pixelDensity(1);
     p.frameRate(FPS);
     await loadFonts();
+
+    window.__clip = {
+      frames: FRAMES,
+      fps: FPS,
+      renderFrame(n) {
+        p.noLoop();
+        drawFrame(p, n);
+        return canvas.toDataURL('image/png').slice('data:image/png;base64,'.length);
+      },
+    };
   };
 
   p.draw = () => {
