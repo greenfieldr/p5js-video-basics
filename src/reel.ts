@@ -1,6 +1,7 @@
 import type p5 from 'p5';
 import { ruler } from './ruler';
 import type { Scene } from './scene';
+import { ffmpeg } from './scenes/ffmpeg';
 import { frames } from './scenes/frames';
 import { lissajous } from './scenes/lissajous';
 import { noise } from './scenes/noise';
@@ -9,7 +10,7 @@ import { title } from './scenes/title';
 import { FPS, SEED, colors } from './stage';
 import { locate, spans } from './timeline';
 
-export const scenes: Scene[] = [title, setupDraw, lissajous, noise, frames];
+export const scenes: Scene[] = [title, setupDraw, lissajous, noise, frames, ffmpeg];
 
 const timeline = spans(scenes.map((s) => s.seconds), FPS);
 
