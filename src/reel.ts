@@ -1,11 +1,12 @@
 import type p5 from 'p5';
 import { ruler } from './ruler';
 import type { Scene } from './scene';
+import { setupDraw } from './scenes/setup-draw';
 import { title } from './scenes/title';
 import { FPS, SEED, colors } from './stage';
 import { locate, spans } from './timeline';
 
-export const scenes: Scene[] = [title];
+export const scenes: Scene[] = [title, setupDraw];
 
 const timeline = spans(scenes.map((s) => s.seconds), FPS);
 

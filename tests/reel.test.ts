@@ -3,5 +3,5 @@ import { test } from 'node:test';
 import { FRAMES } from '../src/reel';
 
 test('the reel is as long as its scenes', () => {
-  assert.equal(FRAMES, 90);
+  assert.equal(FRAMES, 210);
 });

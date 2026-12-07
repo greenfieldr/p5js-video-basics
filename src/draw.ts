@@ -29,5 +29,5 @@ export function tokens(p: p5, x: number, y: number, size: number, parts: Token[]
 }
 
 export function code(p: p5, line: number, parts: Token[]): void {
-  tokens(p, safe.x, 1392 + line * 54, 38, parts);
+  tokens(p, safe.x, 1380 + line * 54, 38, parts);
 }
