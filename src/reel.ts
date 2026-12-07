@@ -5,12 +5,13 @@ import { ffmpeg } from './scenes/ffmpeg';
 import { frames } from './scenes/frames';
 import { lissajous } from './scenes/lissajous';
 import { noise } from './scenes/noise';
+import { outro } from './scenes/outro';
 import { setupDraw } from './scenes/setup-draw';
 import { title } from './scenes/title';
 import { FPS, SEED, colors } from './stage';
 import { locate, spans } from './timeline';
 
-export const scenes: Scene[] = [title, setupDraw, lissajous, noise, frames, ffmpeg];
+export const scenes: Scene[] = [title, setupDraw, lissajous, noise, frames, ffmpeg, outro];
 
 const timeline = spans(scenes.map((s) => s.seconds), FPS);
 
