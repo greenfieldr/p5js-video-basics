@@ -15,9 +15,31 @@ async function loadFonts(): Promise<void> {
   );
 }
 
-new p5((p: p5) => {
-  let frame = 0;
+const play = document.querySelector<HTMLButtonElement>('#play')!;
+const scrub = document.querySelector<HTMLInputElement>('#scrub')!;
 
+let frame = 0;
+let playing = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function toggle(): void {
+  playing = !playing;
+  play.textContent = playing ? 'Pause' : 'Play';
+}
+
+if (!playing) play.textContent = 'Play';
+play.addEventListener('click', toggle);
+scrub.max = String(FRAMES - 1);
+scrub.addEventListener('input', () => {
+  if (playing) toggle();
+  frame = Number(scrub.value);
+});
+addEventListener('keydown', (e) => {
+  if (e.code !== 'Space' || e.target === play) return;
+  e.preventDefault();
+  toggle();
+});
+
+new p5((p: p5) => {
   p.setup = async () => {
     p.createCanvas(WIDTH, HEIGHT);
     p.pixelDensity(1);
@@ -27,6 +49,7 @@ new p5((p: p5) => {
 
   p.draw = () => {
     drawFrame(p, frame);
-    frame = (frame + 1) % FRAMES;
+    scrub.value = String(frame);
+    if (playing) frame = (frame + 1) % FRAMES;
   };
 }, document.getElementById('stage')!);

@@ -7,11 +7,20 @@
     <link rel="icon" href="data:," />
     <style>
       html, body { margin: 0; height: 100%; background: #03070b; }
-      #stage canvas { display: block; margin: 0 auto; height: 100vh !important; width: auto !important; }
+      #stage canvas { display: block; margin: 0 auto; height: calc(100dvh - 4rem) !important; width: auto !important; }
+      #controls { display: flex; align-items: center; gap: 1rem; box-sizing: border-box; height: 4rem; padding: 0 1rem; }
+      #play { min-width: 5.5rem; padding: 0.5rem 1rem; border: 1px solid #2c384a; border-radius: 4px; background: none; color: #e3e8ee; font: 1rem ui-monospace, monospace; cursor: pointer; }
+      #play:hover { border-color: #00bee9; }
+      #scrub { flex: 1; accent-color: #00bee9; }
+      #play:focus-visible, #scrub:focus-visible { outline: 2px solid #00bee9; outline-offset: 3px; }
     </style>
   </head>
   <body>
     <main id="stage"></main>
+    <div id="controls">
+      <button id="play" type="button">Pause</button>
+      <input id="scrub" type="range" min="0" value="0" step="1" aria-label="Frame" />
+    </div>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>
